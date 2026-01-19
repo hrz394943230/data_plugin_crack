@@ -76,4 +76,11 @@ const fieldsForm = [
 			{ key: "sycmAnalysisNum", label: "二级搜索页数", default: 5 },
 		],
 	},
+	{
+		groupName: "千牛数据设置",
+		keys: [
+			{ key: "qnTime", label: "抓取时间", default: 5 },
+			{ key: "qnGorkUserName", label: "客服姓名", default: "小彩" },
+		],
+	},
 ];

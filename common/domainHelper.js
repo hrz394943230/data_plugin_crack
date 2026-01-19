@@ -1,5 +1,5 @@
-function getDomain() {
-	const currentUrl = window.location.href;
+function getDomain(url) {
+	const currentUrl = url || window.location.href;
 	if (currentUrl.includes("one.alimama.com")) {
 		return "one";
 	} else if (currentUrl.includes("sycm.taobao.com")) {

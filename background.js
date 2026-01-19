@@ -1,6 +1,7 @@
 chrome.runtime.onInstalled.addListener(function () {
 	console.log("数据抓取工具已安装");
 });
+
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 	if (request.action === "updateData") {
 		console.log(
@@ -9,7 +10,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 			"数据类型:",
 			request.type,
 			"页面URL:",
-			request.url
+			request.url,
 		);
 		if (request.domain === "douyin") {
 			if (request.type === "video") {
@@ -20,7 +21,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 						"抖音用户数据:",
 						request.data.nickname,
 						"视频数量:",
-						request.data.videos ? request.data.videos.length : 0
+						request.data.videos ? request.data.videos.length : 0,
 					);
 				} else {
 					if (request.type === "search") {
@@ -35,7 +36,7 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 						"小红书用户数据:",
 						request.data.username,
 						"笔记数量:",
-						request.data.notes ? request.data.notes.length : 0
+						request.data.notes ? request.data.notes.length : 0,
 					);
 				} else {
 					if (request.type === "search") {

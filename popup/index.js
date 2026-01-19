@@ -1,4 +1,5 @@
 const mainfest = chrome.runtime.getManifest();
+
 document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 	// 配置信息
 	console.log("生成默认设置项");
@@ -109,7 +110,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 			Array.from(targetEle).forEach((ele) => ele.classList.add("hide-element"));
 		} else {
 			Array.from(targetEle).forEach((ele) =>
-				ele.classList.remove("hide-element")
+				ele.classList.remove("hide-element"),
 			);
 		}
 	}
@@ -158,7 +159,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 	}
 	// 设置监听
 	Object.keys(appInfo).map((it) =>
-		addListen(it, (e) => handleChange(it, e), "change")
+		addListen(it, (e) => handleChange(it, e), "change"),
 	);
 
 	function saveSettings() {
@@ -292,14 +293,14 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 							setStatusContent(
 								statusText +
 									` <span style="margin-left: 10px; font-size: 12px; color: #999;">(${fetchTime})</span>`,
-								"innerHTML"
+								"innerHTML",
 							);
 						}
 						return;
 					}
 					fetchData(tabs[0].id);
 				});
-			}
+			},
 		);
 	}
 	function fetchData(tabId) {
@@ -318,9 +319,8 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 				intervalId = setInterval(() => {
 					dots = (dots + 1) % 4;
 					const dotStr = ".".repeat(dots);
-					document.getElementById(
-						"status"
-					).innerText = `正在抓取视频详情，请稍候${dotStr}`;
+					document.getElementById("status").innerText =
+						`正在抓取视频详情，请稍候${dotStr}`;
 				}, 1000);
 			} else {
 				if (isUser) {
@@ -329,9 +329,8 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 					intervalId = setInterval(() => {
 						dots = (dots + 1) % 4;
 						const dotStr = ".".repeat(dots);
-						document.getElementById(
-							"status"
-						).innerText = `正在抓取用户数据，可能需要一些时间，请稍候${dotStr}`;
+						document.getElementById("status").innerText =
+							`正在抓取用户数据，可能需要一些时间，请稍候${dotStr}`;
 					}, 1000);
 				} else {
 					if (isSearch) {
@@ -340,9 +339,8 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 						intervalId = setInterval(() => {
 							dots = (dots + 1) % 4;
 							const dotStr = ".".repeat(dots);
-							document.getElementById(
-								"status"
-							).innerText = `正在抓取视频数据，最多抓取100个视频，请稍候${dotStr}`;
+							document.getElementById("status").innerText =
+								`正在抓取视频数据，最多抓取100个视频，请稍候${dotStr}`;
 						}, 1000);
 					}
 				}
@@ -405,7 +403,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 				setStatusContent(
 					statusText +
 						` <span style="margin-left: 10px; font-size: 12px; color: #999;">(${fetchTime})</span>`,
-					"innerHTML"
+					"innerHTML",
 				);
 				chrome.tabs.query(
 					{
@@ -425,9 +423,9 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 								url: tabUrl,
 							},
 						});
-					}
+					},
 				);
-			}
+			},
 		);
 	}
 	document.getElementById("refreshBtn").addEventListener("click", function () {
@@ -438,7 +436,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 			},
 			function (tabs) {
 				fetchData(tabs[0].id);
-			}
+			},
 		);
 	});
 	document
@@ -488,10 +486,9 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 						document.body.appendChild(downloadLink);
 						downloadLink.click();
 						document.body.removeChild(downloadLink);
-						document.getElementById(
-							"status"
-						).innerText = `已下载数据到 ${filename}`;
-					}
+						document.getElementById("status").innerText =
+							`已下载数据到 ${filename}`;
+					},
 				);
 			} else {
 				alert("没有可导出的数据");
@@ -592,7 +589,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 							setStatusContent("正在导出数据到多维表格...");
 							uploadData(exportData, "dingding");
 						});
-					}
+					},
 				);
 			} else {
 				alert("没有可导出的数据");
@@ -693,7 +690,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 									...[
 										`过去第${phdHeads}小时展现(今)`,
 										`过去第${phdHeads}小时展现(昨)`,
-									]
+									],
 								);
 								phdHeads--;
 							}
@@ -711,7 +708,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 							}
 						}
 						const tempValue = it.timeData.pastDateDisplay.map((it) =>
-							it.value.replace(",", "")
+							it.value.replace(",", ""),
 						);
 						itData.push([...tempValue]);
 					}
@@ -724,7 +721,7 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 							}
 						}
 						const tempValue = it.timeData.pastDatePut.map((it) =>
-							it.value.replace(",", "")
+							it.value.replace(",", ""),
 						);
 						itData.push([...tempValue]);
 					}
@@ -768,38 +765,36 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 			setStatusContent("没有可导出的数据");
 		}
 	});
-	chrome.runtime.onMessage.addListener(function (
-		message,
-		sender,
-		sendResponse
-	) {
-		console.log("收到消息:", message);
-		if (message.action === "updateStatus") {
-			console.log("更新状态文本:", message.status);
-			const statusElement = document.getElementById("status");
-			if (
-				message.status.includes("评论面板") ||
-				message.status.includes("抓取评论")
-			) {
-				const statusHTML = statusElement.innerHTML;
-				const statusMatch = statusHTML.match(
-					new RegExp(
-						'<span style="margin-left: 10px; font-size: 12px; color: #999;">\\(.*?\\)<\\/span>',
-						""
-					)
-				);
-				const statusText = statusMatch ? statusMatch[0] : "";
-				statusElement.innerHTML =
-					message.status + (statusText ? " " + statusText : "");
-			} else {
-				statusElement.innerHTML = message.status;
+	chrome.runtime.onMessage.addListener(
+		function (message, sender, sendResponse) {
+			console.log("收到消息:", message);
+			if (message.action === "updateStatus") {
+				console.log("更新状态文本:", message.status);
+				const statusElement = document.getElementById("status");
+				if (
+					message.status.includes("评论面板") ||
+					message.status.includes("抓取评论")
+				) {
+					const statusHTML = statusElement.innerHTML;
+					const statusMatch = statusHTML.match(
+						new RegExp(
+							'<span style="margin-left: 10px; font-size: 12px; color: #999;">\\(.*?\\)<\\/span>',
+							"",
+						),
+					);
+					const statusText = statusMatch ? statusMatch[0] : "";
+					statusElement.innerHTML =
+						message.status + (statusText ? " " + statusText : "");
+				} else {
+					statusElement.innerHTML = message.status;
+				}
+				return true;
+			} else if (message.action === "getAppInfo") {
+				sendResponse(appInfo);
+				return true;
 			}
-			return true;
-		} else if (message.action === "getAppInfo") {
-			sendResponse(appInfo);
-			return true;
-		}
-	});
+		},
+	);
 });
 
 function displayDataByDomainAndType(currentDomain, dataType, scrapedData) {
@@ -1115,7 +1110,7 @@ function displayTaobaoDetailData(
 	comments,
 	itemDetail,
 	commentList2,
-	questions
+	questions,
 ) {
 	const resultElement = document.getElementById("result");
 	resultElement.innerHTML = "";
@@ -1176,7 +1171,7 @@ function displayTaobaoDetailData(
               </div>
               <div class="comment-content">${comment.content}</div>
             </div>
-          `
+          `,
 						)
 						.join("")}
         </div>
@@ -1198,7 +1193,7 @@ function displayTaobaoDetailData(
               </div>
 			  <div class="comment-content">${question.lastAnswer}</div>
             </div>
-          `
+          `,
 						)
 						.join("")}
         </div>
@@ -1269,7 +1264,7 @@ function displayTaobaoDetailData(
 												: ""
 										}
                   </div>
-                `
+                `,
 									)
 									.join("")}
               </div>
@@ -1282,7 +1277,7 @@ function displayTaobaoDetailData(
 								: ""
 						}
           </div>
-        `
+        `,
 					)
 					.join("")}
       </div>
@@ -1307,7 +1302,7 @@ function displayTaobaoDetailData(
                 <td class="sku-key">${key}</td>
                 <td class="sku-value">${item.sku.values[index] || ""}</td>
               </tr>
-            `
+            `,
 							)
 							.join("")}
           </tbody>
@@ -1366,7 +1361,7 @@ function displayTaobaoDetailData(
             <div class="detail-image-item">
               <img src="${imgSrc}" alt="详情图片">
             </div>
-          `
+          `,
 						)
 						.join("")}
         </div>
@@ -2181,8 +2176,8 @@ function displayXiaohongshuUserData(data) {
 			data.gender === "female"
 				? "👩 女"
 				: data.gender === "male"
-				? "👨 男"
-				: data.gender;
+					? "👨 男"
+					: data.gender;
 		addTag(genderTag);
 	}
 	if (data.age) {

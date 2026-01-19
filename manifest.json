@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "数聚通分析软件_Ding",
-	"version": "1.5.4",
+	"version": "1.5.5",
 	"description": "智能化抓取电商与自媒体数据，实时导入钉钉多维表格，驱动精准分析与数据驱动决策，提升业务洞察力与运营效率",
 	"author": "superman",
 	"icons": {
@@ -29,7 +29,8 @@
 		"https://www.xiaohongshu.com/explore*",
 		"https://www.xiaohongshu.com/user/profile/*",
 		"https://one.alimama.com/index.html?*",
-		"https://sycm.taobao.com/mc/free/search*"
+		"https://sycm.taobao.com/mc/free/search*",
+		"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message*"
 	],
 	"content_scripts": [
 		{
@@ -95,6 +96,18 @@
 				"common/domainHelper.js",
 				"common/utils.js",
 				"sycm/analysis.js",
+				"content.js"
+			],
+			"run_at": "document_end"
+		},
+		{
+			"matches": [
+				"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message*"
+			],
+			"js": [
+				"common/domainHelper.js",
+				"common/utils.js",
+				"myseller/message.js",
 				"content.js"
 			],
 			"run_at": "document_end"
