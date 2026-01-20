@@ -48,8 +48,8 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 					}
 				}
 			} else if (request.domain === "myseller") {
-				if (request.type === "tableList") {
-					console.log("千牛读取商品条数:", request.data.length);
+				if (request.type === "message") {
+					console.log("千牛读取记录条数:", request.data.length);
 				}
 			} else if (request.domain === "sycm") {
 				if (request.type === "rank") {
@@ -87,3 +87,29 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 	}
 	return true;
 });
+
+// background.js (Service Worker)
+chrome.webRequest.onBeforeRequest.addListener(
+	function (details) {
+		console.log("请求发送前:", details.url);
+		return { cancel: false }; // 可以取消请求
+	},
+	{
+		urls: [
+			"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message",
+			"https://h5api.m.taobao.com/h5/mtop.taobao.wireless.amp2.im.paas.message.list",
+		],
+	}, // 要监听的URL模式
+);
+
+chrome.webRequest.onHeadersReceived.addListener(
+	function (details) {
+		console.log("收到响应头:", details.url, details.responseHeaders);
+	},
+	{
+		urls: [
+			"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message",
+			"https://h5api.m.taobao.com/h5/mtop.taobao.wireless.amp2.im.paas.message.list",
+		],
+	},
+);

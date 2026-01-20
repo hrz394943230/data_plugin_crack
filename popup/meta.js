@@ -43,7 +43,7 @@ const fieldsForm = [
 		keys: [
 			{ key: "tbSearchListNum", label: "搜索列表数", default: 50 },
 			{ key: "tbCommentNum", label: "最大评论数", default: 100 },
-			{ key: "tbAskNum", label: "最大问大家数", default: 50 },
+			// { key: "tbAskNum", label: "最大问大家数", default: 50 },
 		],
 	},
 	// {

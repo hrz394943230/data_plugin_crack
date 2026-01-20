@@ -1,6 +1,6 @@
-async function scrapeSearchRank() {
-	// Example logic to scrape search rank data
-	console.log("开始扫描一级关键词");
+async function scrapeQnMessage() {
+	console.log("开始扫描聊天记录");
+	const searchBtn = document.querySelector(".next-btn");
 	let category = "";
 	const categoryNode = document.querySelector(".short-name");
 	if (categoryNode.parentNode) {

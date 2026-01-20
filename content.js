@@ -61,9 +61,9 @@ async function extractData(pageType) {
 			pageType = "tableList";
 		}
 	} else if (currentDomain == "myseller") {
-		console.log("检测到千牛全站推广页面，开始商品列表数据");
-		fetchedData = await scrapeMysellerData();
-		pageType = "tableList";
+		console.log("检测到千牛聊天记录页面，开始抓取");
+		fetchedData = await scrapeQnMessage();
+		pageType = "message";
 	} else if (currentDomain == "sycm") {
 		if (currentUrl.includes("/search_rank")) {
 			console.log("检测到生意参谋排名页面，开始抓取排名数据");
