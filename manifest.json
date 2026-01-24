@@ -30,9 +30,20 @@
 		"https://www.xiaohongshu.com/user/profile/*",
 		"https://one.alimama.com/index.html?*",
 		"https://sycm.taobao.com/mc/free/search*",
-		"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message*"
+		"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message*",
+		"https://market.m.taobao.com/app/qn/im-history-search*"
 	],
 	"content_scripts": [
+		{
+			"matches": ["https://market.m.taobao.com/app/qn/im-history-search*"],
+			"js": [
+				"common/domainHelper.js",
+				"common/utils.js",
+				"taobao/message.js",
+				"content.js"
+			],
+			"run_at": "document_end"
+		},
 		{
 			"matches": [
 				"https://s.taobao.com/search*",

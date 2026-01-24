@@ -66,6 +66,8 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 					} else {
 						if (request.type === "detail") {
 							console.log("淘系详情页数据:", request.data.title);
+						} else if (request.type === "message") {
+							console.log("淘系聊天记录数据:", request.data.title);
 						}
 					}
 				} else {
@@ -89,27 +91,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 });
 
 // background.js (Service Worker)
-chrome.webRequest.onBeforeRequest.addListener(
+chrome.webRequest.onCompleted.addListener(
 	function (details) {
-		console.log("请求发送前:", details.url);
-		return { cancel: false }; // 可以取消请求
+		if (details.type === "xmlhttprequest" || details.type === "fetch") {
+			// 获取响应体需要通过其他方式
+			console.log("Request completed:", details);
+		}
 	},
-	{
-		urls: [
-			"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message",
-			"https://h5api.m.taobao.com/h5/mtop.taobao.wireless.amp2.im.paas.message.list",
-		],
-	}, // 要监听的URL模式
-);
-
-chrome.webRequest.onHeadersReceived.addListener(
-	function (details) {
-		console.log("收到响应头:", details.url, details.responseHeaders);
-	},
-	{
-		urls: [
-			"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message",
-			"https://h5api.m.taobao.com/h5/mtop.taobao.wireless.amp2.im.paas.message.list",
-		],
-	},
+	{ urls: ["<all_urls>"] },
 );

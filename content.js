@@ -75,7 +75,11 @@ async function extractData(pageType) {
 			pageType = "analysis";
 		}
 	} else if (currentDomain === "taobao" || currentDomain === "tmall") {
-		if (currentUrl.includes("/search")) {
+		if (currentUrl.includes("/im-history-search")) {
+			console.log("检测到淘宝聊天记录页面，开始抓取数据");
+			fetchedData = await scrapeTaobaoMessage();
+			pageType = "message";
+		} else if (currentUrl.includes("/search")) {
 			console.log("检测到淘宝/天猫搜索页面，开始抓取商品搜索数据");
 			fetchedData = await scrapeTaobaoSearchData();
 			pageType = "search";

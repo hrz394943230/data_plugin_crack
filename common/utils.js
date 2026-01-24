@@ -30,7 +30,7 @@ function getParentChain(element, maxLevels = 5, level) {
 			: "";
 		const idDetail = currentElement.id ? ` (id="${currentElement.id}")` : "";
 		parentHierarchy.push(
-			`${currentElement.tagName.toLowerCase()}${classDetails}${idDetail}`
+			`${currentElement.tagName.toLowerCase()}${classDetails}${idDetail}`,
 		);
 		currentElement = currentElement.parentElement;
 		level++;
@@ -79,20 +79,136 @@ function waitForElement(selector, timeout = 5000) {
 	});
 }
 
+function getTargetElement(
+	ele = document,
+	targetId = 'div[mxv^="cubeAction,params"]',
+) {
+	return ele.querySelector(targetId);
+}
+
+function getTargetElementText(
+	ele = document,
+	targetId = 'div[mxv^="cubeAction,params"]',
+) {
+	return ele.querySelector(targetId)?.textContent.trim() || "";
+}
+
 function waitForRenderComplete2(
 	ele = document,
-	targetId = 'div[mxv^="cubeAction,params"]'
+	targetId = 'div[mxv^="cubeAction,params"]',
 ) {
 	return new Promise((resolve) => {
 		let timeCount = 9;
 		const checkExist = setInterval(() => {
-			if (ele.querySelectorAll(targetId)?.[0] || !timeCount) {
+			if (ele.querySelectorAll(targetId)?.[0]) {
 				clearInterval(checkExist);
-				resolve();
+				resolve(true);
+			} else if (!timeCount) {
+				clearInterval(checkExist);
+				resolve(false);
 			}
 			--timeCount;
 		}, 500);
 	});
+}
+
+/**
+ * 根据当前时间生成过去时间段
+ * @param {string} rangeType - 时间范围类型: 'day', 'week', 'month', 'year', 'hour', 'minute'
+ * @param {number} [count=1] - 范围数量，如过去3天
+ * @param {boolean} [endWithNow=false] - 结束时间是否为当前时间
+ * @returns {Object} { startTime, endTime, startStr, endStr }
+ */
+function getPastTimeRange(rangeType, count = 1, endWithNow = false) {
+	const now = new Date();
+	let start = new Date();
+	let end = new Date();
+
+	// 根据范围类型计算开始时间
+	switch (rangeType.toLowerCase()) {
+		case "minute":
+			start.setMinutes(now.getMinutes() - count);
+			break;
+		case "hour":
+			start.setHours(now.getHours() - count);
+			break;
+		case "day":
+			start.setDate(now.getDate() - count);
+			break;
+		case "week":
+			start.setDate(now.getDate() - count * 7);
+			break;
+		case "month":
+			start.setMonth(now.getMonth() - count);
+			break;
+		case "year":
+			start.setFullYear(now.getFullYear() - count);
+			break;
+		default:
+			throw new Error(`不支持的rangeType: ${rangeType}`);
+	}
+
+	// 如果结束时间不是当前时间，则结束时间是开始时间+时间范围
+	if (!endWithNow) {
+		switch (rangeType.toLowerCase()) {
+			case "minute":
+				end.setMinutes(start.getMinutes() + count);
+				break;
+			case "hour":
+				end.setHours(start.getHours() + count);
+				break;
+			case "day":
+				end.setDate(start.getDate() + count);
+				break;
+			case "week":
+				end.setDate(start.getDate() + count * 7);
+				break;
+			case "month":
+				end.setMonth(start.getMonth() + count);
+				break;
+			case "year":
+				end.setFullYear(start.getFullYear() + count);
+				break;
+		}
+	}
+
+	// 格式化函数
+	const formatDateTime = (date) => {
+		const year = date.getFullYear();
+		const month = String(date.getMonth() + 1).padStart(2, "0");
+		const day = String(date.getDate()).padStart(2, "0");
+		const hours = String(date.getHours()).padStart(2, "0");
+		const minutes = String(date.getMinutes()).padStart(2, "0");
+		const seconds = String(date.getSeconds()).padStart(2, "0");
+
+		// return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+		return `${year}-${month}-${day}`;
+	};
+	return {
+		startTime: start,
+		endTime: end,
+		startStr: formatDateTime(start),
+		endStr: formatDateTime(end),
+		// 返回常用的时间段描述
+		description: getRangeDescription(rangeType, count, endWithNow),
+	};
+}
+
+// 获取时间范围的描述
+function getRangeDescription(rangeType, count, endWithNow) {
+	const typeMap = {
+		minute: "分钟",
+		hour: "小时",
+		day: "天",
+		week: "周",
+		month: "月",
+		year: "年",
+	};
+
+	const typeText = typeMap[rangeType] || rangeType;
+	const endText = endWithNow ? "到现在" : "";
+
+	return `过去${count}${typeText}${endText}`;
 }
 
 class Uitls {
@@ -100,8 +216,8 @@ class Uitls {
 	sleep = async (_0x420b36) => {
 		return new Promise(
 			(
-				_0xc46ef8 // TOLOOK
-			) => setTimeout(_0xc46ef8, _0x420b36)
+				_0xc46ef8, // TOLOOK
+			) => setTimeout(_0xc46ef8, _0x420b36),
 		);
 	};
 	sendMessage = (_0x1abccf) => {
@@ -119,7 +235,7 @@ class Uitls {
 		_0x1067b8.dispatchEvent(
 			new MouseEvent(_0x4454db ? "mouseover" : "mouseout", {
 				bubbles: true,
-			})
+			}),
 		);
 	};
 	setElementAnimation = (_0x5b1369) => {
@@ -166,7 +282,7 @@ class Uitls {
 						console.log(
 							"等待元素更新超时: ",
 							_0x284e4d,
-							"超时时间：" + _0x5a35dc + "ms"
+							"超时时间：" + _0x5a35dc + "ms",
 						);
 						_0x48d052(false);
 					}
@@ -210,7 +326,7 @@ class Uitls {
 						console.log(
 							"等待元素更新超时: ",
 							_0x4fb1bd,
-							"超时时间：" + _0x1e1e91 + "ms"
+							"超时时间：" + _0x1e1e91 + "ms",
 						);
 						_0x665d55(false);
 					}
@@ -248,7 +364,7 @@ class Uitls {
 		_0x5db88c,
 		_0x3b6333,
 		_0x241fd3 = 5000,
-		_0x4d97c3 = true
+		_0x4d97c3 = true,
 	) => {
 		let _0x36cb38 = [];
 		return new Promise((_0x5dda3e, _0x200fa3) => {
@@ -267,7 +383,7 @@ class Uitls {
 							await this.sleep(500);
 							_0x5dda3e(_0x36cb38);
 						}
-					}
+					},
 				);
 			});
 			if (_0x5db88c) {
@@ -294,13 +410,13 @@ class Uitls {
 							"等待元素移除:",
 							_0x1ead0e,
 							" 超时: " + _0x567cff + "ms",
-							"剩余时间：" + (_0x567cff - _0x44c2b6 * _0x511369) + "ms"
+							"剩余时间：" + (_0x567cff - _0x44c2b6 * _0x511369) + "ms",
 						);
 					} else {
 						console.log(
 							"等待元素移除超时: ",
 							_0x1ead0e,
-							"超时时间：" + _0x567cff + "ms"
+							"超时时间：" + _0x567cff + "ms",
 						);
 						clearInterval(_0x27abaa);
 						_0x514b15(false);
@@ -377,13 +493,13 @@ class Uitls {
 							_0x3e69d5.top - window.pageYOffset + window.outerHeight,
 							_0x3e69d5.height,
 							window.innerHeight,
-							window.outerHeight
+							window.outerHeight,
 						),
 						left: _0x2a4865(
 							_0x3e69d5.left - window.pageXOffset + window.outerWidth,
 							_0x3e69d5.width,
 							window.innerWidth,
-							window.outerWidth
+							window.outerWidth,
 						),
 					};
 				}
@@ -393,13 +509,13 @@ class Uitls {
 						_0x3e69d5.top - _0x388993.top + _0x24e76e.scrollTop,
 						_0x3e69d5.height,
 						_0x24e76e.clientHeight,
-						_0x24e76e.scrollTop
+						_0x24e76e.scrollTop,
 					),
 					left: _0x2a4865(
 						_0x3e69d5.left - _0x388993.left + _0x24e76e.scrollLeft,
 						_0x3e69d5.width,
 						_0x24e76e.clientWidth,
-						_0x24e76e.scrollLeft
+						_0x24e76e.scrollLeft,
 					),
 				};
 			}
@@ -495,7 +611,7 @@ class Uitls {
 						const _0x343f56 = _0x3e5468 + (_0x3fa673 - _0x3e5468) * _0x40b178;
 						const _0x9c7923 = _0x2985c3 + (_0x33b4ae - _0x2985c3) * _0x40b178;
 						_0x210323(_0x5e1da2, _0x343f56, _0x9c7923);
-					}
+					},
 				);
 				if (_0x40dae7 < _0xcb537b.duration) {
 					requestAnimationFrame(_0x53a78b);
@@ -576,7 +692,7 @@ class Uitls {
 		if (_0x4facb4) {
 			const _0x4ff66e = this.getElementText(_0x4facb4, _0x5a3362).replace(
 				/[^\d-.]/g,
-				""
+				"",
 			);
 			if (_0x4ff66e && !isNaN(_0x4ff66e)) {
 				return +_0x4ff66e;
@@ -595,14 +711,14 @@ class Uitls {
 				},
 				(_0x5fafdd) => {
 					_0x49a3d0(_0x5fafdd.value);
-				}
+				},
 			);
 		});
 	}
 	getUserInputNumber = async (
 		_0x127ba6 = 10,
 		_0xffbe5e = "请输入最大数据条数，默认10条，最小1条，最大100条",
-		_0x385169 = 100
+		_0x385169 = 100,
 	) => {
 		let _0x105d76 = await this.showInput(_0xffbe5e);
 		while (_0x105d76) {
@@ -643,7 +759,7 @@ class Uitls {
 	waitElementInViewportUseClientRect = async (
 		_0x4e67cc,
 		_0x2cbae2 = false,
-		_0x328523 = 5000
+		_0x328523 = 5000,
 	) => {
 		new Promise(async (_0x2e483b, _0x8b38af) => {
 			if (!_0x4e67cc || typeof _0x4e67cc.getBoundingClientRect !== "function") {
@@ -697,9 +813,9 @@ class Uitls {
 			(_0xd24d76) => {
 				const _0x28c63a = (Math.random() * 16) | 0;
 				return (_0xd24d76 === "x" ? _0x28c63a : (_0x28c63a & 3) | 8).toString(
-					16
+					16,
 				);
-			}
+			},
 		);
 	}
 	formatDateTime(_0x1df44d, _0x31d1e3 = false) {
@@ -707,7 +823,7 @@ class Uitls {
 			_0x1df44d = new Date(_0x1df44d);
 		} else if (typeof _0x1df44d === "number") {
 			_0x1df44d = new Date(_0x1df44d);
-		} else if (!_0x1df44d instanceof Date) {
+		} else if ((!_0x1df44d) instanceof Date) {
 			return "";
 		}
 		if (isNaN(_0x1df44d)) {
@@ -773,7 +889,7 @@ class Uitls {
 			}
 		}
 		const _0x3ee9e6 = String(_0x4ffdcb).match(
-			new RegExp("^(\\d+.?\\d*)([" + _0x4d2cea + ")]*)")
+			new RegExp("^(\\d+.?\\d*)([" + _0x4d2cea + ")]*)"),
 		);
 		if (!_0x3ee9e6) {
 			return 0;
@@ -781,7 +897,7 @@ class Uitls {
 		const _0x13c91b = parseFloat(_0x3ee9e6[1]);
 		const _0x3e9018 = _0x3ee9e6[2].trim();
 		const _0x1242f8 = Object.keys(_0x1b8431).find((_0x5134c7) =>
-			_0x3e9018.startsWith(_0x5134c7)
+			_0x3e9018.startsWith(_0x5134c7),
 		);
 		const _0x9a78a3 = _0x1242f8 ? _0x1b8431[_0x1242f8] : 1;
 		if (_0x3e9018 === "千万") {
@@ -818,7 +934,7 @@ class Uitls {
 				node = _0x38854b.querySelectorAll(_0xceb35a);
 				if (node && node.length > 0) {
 					const _0x2e395f = node.filter((_0x1d7672) =>
-						_0x1d7672.textContent.includes(_0x32b8f2)
+						_0x1d7672.textContent.includes(_0x32b8f2),
 					);
 				}
 			} else {
@@ -850,7 +966,7 @@ class Uitls {
 			_0x4a0577 = _0x539bad.querySelectorAll(_0x5f3fed);
 			if (_0x4a0577.length > 0) {
 				return _0x4a0577.filter((_0x2db720) =>
-					_0x2db720.textContent.includes(_0xa1f3f5)
+					_0x2db720.textContent.includes(_0xa1f3f5),
 				);
 			}
 		}

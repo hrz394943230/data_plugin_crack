@@ -848,6 +848,9 @@ function displayDataByDomainAndType(currentDomain, dataType, scrapedData) {
 		if (dataType === "search") {
 			displayTaobaoSearchData(scrapedData);
 			statusText = `已抓取 <span id="item-count">${scrapedData.length}</span> 个商品`;
+		} else if (dataType === "message") {
+			displayTaobaoMessageData(scrapedData);
+			statusText = `已抓取 <span id="item-count">${scrapedData.length}</span> 个商品`;
 		} else {
 			if (dataType === "detail") {
 				displayTaobaoDetailData(scrapedData);
@@ -1049,6 +1052,49 @@ function displaySycmRankData(data) {
         <div class="item-meta">搜索人气： ${item.searchPopularity}</div>
         <div class="item-meta">点击率： ${item.clickRate}</div>
         <div class="item-meta">支付转化率： ${item.payConversionRate}</div>
+      </div>
+    `;
+		resultContainer.appendChild(itemDiv);
+	});
+}
+
+function displayTaobaoMessageData(data) {
+	const resultContainer = document.getElementById("result");
+	resultContainer.innerHTML = "";
+	if (!data.list) {
+		resultContainer.innerHTML = "<p>没有抓取到数据</p>";
+		return;
+	}
+	if (!Array.isArray(data.list)) {
+		console.error("displayTaobaoMessageData: 接收到非数组数据", data.list);
+		if (typeof data.list === "object") {
+			resultContainer.innerHTML = `
+        <div class="error-message">
+          <h3>收到非列表数据</h3>
+          <p>数据类型: ${typeof data.list}</p>
+          <p>数据内容: ${JSON.stringify(data.list).substring(0, 100)}...</p>
+        </div>
+      `;
+		} else {
+			resultContainer.innerHTML = "<p>收到的数据格式错误，不是列表类型</p>";
+		}
+		return;
+	}
+	if (data.list.length === 0) {
+		resultContainer.innerHTML = "<p>没有抓取到数据</p>";
+		return;
+	}
+	const itemCount = document.getElementById("item-count");
+	if (itemCount) {
+		itemCount.textContent = data.list.length;
+	}
+	data.list.forEach((item) => {
+		const itemDiv = document.createElement("div");
+		itemDiv.className = "item";
+		itemDiv.innerHTML = `
+      <div class="item-details">
+        <div class="item-title">${item.sender}： ${item.text}</div>
+        <div class="item-meta">${item.date} ${item.time}</div>
       </div>
     `;
 		resultContainer.appendChild(itemDiv);

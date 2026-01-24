@@ -46,6 +46,30 @@ const fieldsForm = [
 			// { key: "tbAskNum", label: "最大问大家数", default: 50 },
 		],
 	},
+	{
+		groupName: "聊天记录设置",
+		keys: [
+			{
+				key: "tbAssistants",
+				label: "客服账号",
+				default: "",
+				placeholder: "多个客服账号请用,(英文逗号)隔开",
+			},
+			{
+				key: "tbPastDay",
+				label: "抓取过去几天数据",
+				default: 1,
+				placeholder: "最大不超过7",
+			},
+			{
+				key: "tbCustomerNum",
+				label: "客服最大顾客数",
+				default: "",
+				placeholder: "每个客服最多抓取顾客数量",
+			},
+			// { key: "tbAskNum", label: "最大问大家数", default: 50 },
+		],
+	},
 	// {
 	// 	groupName: "京东设置",
 	// 	keys: [
@@ -74,13 +98,6 @@ const fieldsForm = [
 		keys: [
 			{ key: "sycmRankNum", label: "搜索关键词页数", default: 5 },
 			{ key: "sycmAnalysisNum", label: "二级搜索页数", default: 5 },
-		],
-	},
-	{
-		groupName: "千牛数据设置",
-		keys: [
-			{ key: "qnTime", label: "抓取时间", default: 5 },
-			{ key: "qnGorkUserName", label: "客服姓名", default: "小彩" },
 		],
 	},
 ];
