@@ -132,6 +132,7 @@ async function scrapeAssistantMessages(
 					date,
 					customer,
 					assistant,
+					sendRole: assistant == itemInfo.sender ? "assistant" : "customer",
 				});
 			});
 		}
