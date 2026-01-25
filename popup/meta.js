@@ -70,6 +70,29 @@ const fieldsForm = [
 			// { key: "tbAskNum", label: "最大问大家数", default: 50 },
 		],
 	},
+	{
+		groupName: "京东聊天记录设置",
+		keys: [
+			{
+				key: "jdAssistants",
+				label: "京东客服账号",
+				default: "",
+				placeholder: "多个客服账号请用,(英文逗号)隔开",
+			},
+			{
+				key: "jdPastDay",
+				label: "京东抓取过去几天数据",
+				default: 1,
+				placeholder: "最大不超过13个月",
+			},
+			{
+				key: "jdCustomerNum",
+				label: "京东客服最大顾客数",
+				default: "",
+				placeholder: "每个客服最多抓取顾客数量",
+			},
+		],
+	},
 	// {
 	// 	groupName: "京东设置",
 	// 	keys: [

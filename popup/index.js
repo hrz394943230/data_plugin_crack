@@ -1,5 +1,8 @@
 const mainfest = chrome.runtime.getManifest();
 
+// 模块级变量，用于跨函数共享状态
+let lastStatusText = ""; // 用于存储最后的状态文本
+
 document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 	// 配置信息
 	console.log("生成默认设置项");
@@ -381,30 +384,45 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 					setStatusContent("抓取失败");
 					return;
 				}
+				console.log("===== 接收到数据 =====");
+				console.log("response:", response);
+				console.log("response.data:", response.data);
+				console.log("response.data.domain:", response.data.domain);
+				console.log("response.data.type:", response.data.type);
+				console.log("response.data.data:", response.data.data);
+
 				domain = response.data.domain;
 				dataType = response.data.type;
 				dataArray = response.data.data;
-				if (dataType === "video" && dataArray && dataArray.error) {
-					console.error("视频数据抓取错误:", dataArray.message);
-					document.getElementById("result").innerHTML = `
-          <div class="error-message">
-            <h3>视频数据抓取失败</h3>
-            <p>${dataArray.message || "未知错误"}</p>
-            <p>请确认当前页面包含视频详情弹窗</p>
-          </div>
-        `;
-					setStatusContent("抓取失败");
-					return;
-				}
-				const fetchTime =
-					response.data.fetchTime || new Date().toLocaleString();
+
+				console.log("解析后的 domain:", domain);
+				console.log("解析后的 dataType:", dataType);
+				console.log("解析后的 dataArray:", dataArray);
+				console.log("dataArray 类型:", typeof dataArray);
+				console.log("dataArray.list:", dataArray.list);
+
+				const fetchTime = response.data.fetchTime || new Date().toLocaleString();
+
 				setPageTitle(domain);
 				displayDataByDomainAndType(domain, dataType, dataArray);
+
+				// 如果 displayDataByDomainAndType 内部更新了状态文本，使用它
+				console.log("准备设置最终状态，检查 lastStatusText:");
+				console.log("  typeof lastStatusText:", typeof lastStatusText);
+				console.log("  lastStatusText 值:", lastStatusText);
+				console.log("  statusText:", statusText);
+
+				const finalStatusText = lastStatusText || statusText;
+
+				console.log("选择的 finalStatusText:", finalStatusText);
+
 				setStatusContent(
-					statusText +
+					finalStatusText +
 						` <span style="margin-left: 10px; font-size: 12px; color: #999;">(${fetchTime})</span>`,
 					"innerHTML",
 				);
+				// 清空 lastStatusText 以便下次使用
+				lastStatusText = "";
 				chrome.tabs.query(
 					{
 						active: true,
@@ -798,6 +816,12 @@ document.addEventListener("DOMContentLoaded", function (dataType, domain) {
 });
 
 function displayDataByDomainAndType(currentDomain, dataType, scrapedData) {
+	console.log("===== displayDataByDomainAndType 被调用 =====");
+	console.log("currentDomain:", currentDomain);
+	console.log("dataType:", dataType);
+	console.log("scrapedData:", scrapedData);
+	console.log("判断 currentDomain === 'jingdong':", currentDomain === "jingdong");
+
 	if (currentDomain === "myseller") {
 		if (dataType === "tableList") {
 			displayMysellerTableData(scrapedData);
@@ -941,7 +965,36 @@ function displayDataByDomainAndType(currentDomain, dataType, scrapedData) {
 					}
 				}
 			} else {
-				console.warn("不支持域名，尝试通用显示:", currentDomain);
+				if (currentDomain === "jingdong") {
+					if (dataType === "message") {
+						console.log("===== 京东消息数据处理 =====");
+						console.log("scrapedData:", scrapedData);
+						console.log("scrapedData.list:", scrapedData.list);
+						console.log("scrapedData.list 类型:", Array.isArray(scrapedData.list) ? "数组" : typeof scrapedData.list);
+
+						// 先设置加载状态
+						statusText = `已抓取 <span id="item-count">加载中...</span> 条聊天记录`;
+						console.log("初始 statusText:", statusText);
+
+						try {
+							displayTaobaoMessageData(scrapedData);
+							console.log("displayTaobaoMessageData 调用完成");
+							console.log("调用后的 lastStatusText:", lastStatusText);
+						} catch (error) {
+							console.error("displayTaobaoMessageData 出错:", error);
+						}
+					} else {
+						console.warn("未知的京东数据类型:", dataType);
+						document.getElementById("result").innerHTML = `
+        <div class="error-message">
+          <h3>无法显示数据</h3>
+          <p>未知的京东数据类型: ${dataType}</p>
+        </div>
+      `;
+						statusText = "数据格式不支持";
+					}
+				} else {
+					console.warn("不支持域名，尝试通用显示:", currentDomain);
 				if (Array.isArray(scrapedData)) {
 					displayTaobaoSearchData(scrapedData);
 					statusText = `已抓取 <span id="item-count">${scrapedData.length}</span> 个数据项`;
@@ -1058,11 +1111,31 @@ function displaySycmRankData(data) {
 	});
 }
 
+// 辅助函数：更新状态并显示数量
+function updateStatusWithCount(count) {
+	console.log("===== updateStatusWithCount 被调用 =====");
+	console.log("count:", count);
+	console.log("count 类型:", typeof count);
+
+	// 只更新 lastStatusText，不直接更新 DOM（避免被后续的 setStatusContent 覆盖）
+	lastStatusText = `已抓取 <span style="color: #1890ff; font-weight: bold;">${count}</span> 条聊天记录`;
+	console.log("lastStatusText 已更新:", lastStatusText);
+	console.log("===== updateStatusWithCount 结束 =====");
+}
+
 function displayTaobaoMessageData(data) {
+	console.log("displayTaobaoMessageData 接收到的数据:", data);
+	console.log("data.list:", data.list);
+	console.log("data.list 类型:", Array.isArray(data.list) ? "数组" : typeof data.list);
+	console.log("data.list.length:", data.list ? data.list.length : "undefined");
+
 	const resultContainer = document.getElementById("result");
 	resultContainer.innerHTML = "";
 	if (!data.list) {
+		console.error("data.list 不存在!");
 		resultContainer.innerHTML = "<p>没有抓取到数据</p>";
+		// 直接更新状态
+		updateStatusWithCount(0);
 		return;
 	}
 	if (!Array.isArray(data.list)) {
@@ -1078,23 +1151,33 @@ function displayTaobaoMessageData(data) {
 		} else {
 			resultContainer.innerHTML = "<p>收到的数据格式错误，不是列表类型</p>";
 		}
+		updateStatusWithCount(0);
 		return;
 	}
 	if (data.list.length === 0) {
+		console.warn("data.list.length === 0，没有数据");
 		resultContainer.innerHTML = "<p>没有抓取到数据</p>";
+		updateStatusWithCount(0);
 		return;
 	}
-	const itemCount = document.getElementById("item-count");
-	if (itemCount) {
-		itemCount.textContent = data.list.length;
-	}
+
+	console.log("准备渲染", data.list.length, "条消息");
+
+	// 直接更新状态，不依赖 item-count 元素
+	updateStatusWithCount(data.list.length);
+
 	data.list.forEach((item) => {
 		const itemDiv = document.createElement("div");
 		itemDiv.className = "item";
+
+		// 处理时间显示，京东数据只有 time 字段
+		const timeDisplay = item.date || item.time || "";
+		const senderDisplay = item.sender || "未知";
+
 		itemDiv.innerHTML = `
       <div class="item-details">
-        <div class="item-title">${item.sender}： ${item.text}</div>
-        <div class="item-meta">${item.date} ${item.time}</div>
+        <div class="item-title">${senderDisplay}： ${item.text}</div>
+        <div class="item-meta">${timeDisplay}</div>
       </div>
     `;
 		resultContainer.appendChild(itemDiv);
@@ -2546,4 +2629,4 @@ function displayXiaohongshuNoteData(data) {
 		noteContainer.appendChild(commentsContainer);
 	}
 	resultContainer.appendChild(noteContainer);
-}
+}}

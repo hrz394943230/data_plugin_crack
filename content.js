@@ -64,6 +64,10 @@ async function extractData(pageType) {
 		console.log("检测到千牛聊天记录页面，开始抓取");
 		fetchedData = await scrapeQnMessage();
 		pageType = "message";
+	} else if (currentDomain == "jingdong") {
+		console.log("检测到京东客服聊天记录页面，开始抓取");
+		fetchedData = await scrapeJdMessage();
+		pageType = "message";
 	} else if (currentDomain == "sycm") {
 		if (currentUrl.includes("/search_rank")) {
 			console.log("检测到生意参谋排名页面，开始抓取排名数据");
@@ -153,16 +157,23 @@ async function extractData(pageType) {
 		}
 	}
 	const fetchTime = new Date().toLocaleString();
-	console.log("抓取结果:", {
-		domain: currentDomain,
-		type: pageType,
-		data: fetchedData,
-		fetchTime: fetchTime,
-	});
-	return {
-		domain: currentDomain,
-		type: pageType,
-		data: fetchedData,
-		fetchTime: fetchTime,
-	};
+
+	// 检查 fetchedData 是否已经是一个完整的数据对象（包含 domain 字段）
+	// 如果是，直接返回它，避免重复包装
+	let finalData;
+	if (fetchedData && typeof fetchedData === 'object' && 'domain' in fetchedData && 'data' in fetchedData) {
+		console.log("fetchedData 已经是完整的数据对象，直接返回");
+		finalData = fetchedData;
+	} else {
+		console.log("fetchedData 需要包装成完整对象");
+		finalData = {
+			domain: currentDomain,
+			type: pageType,
+			data: fetchedData,
+			fetchTime: fetchTime,
+		};
+	}
+
+	console.log("抓取结果:", finalData);
+	return finalData;
 }

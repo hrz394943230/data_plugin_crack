@@ -31,7 +31,8 @@
 		"https://one.alimama.com/index.html?*",
 		"https://sycm.taobao.com/mc/free/search*",
 		"https://myseller.taobao.com/home.htm/app-customer-service/toolpage/Message*",
-		"https://market.m.taobao.com/app/qn/im-history-search*"
+		"https://market.m.taobao.com/app/qn/im-history-search*",
+		"https://shop.jd.com/jdm/kefu/kf-manage-lite/*"
 	],
 	"content_scripts": [
 		{
@@ -119,6 +120,16 @@
 				"common/domainHelper.js",
 				"common/utils.js",
 				"myseller/message.js",
+				"content.js"
+			],
+			"run_at": "document_end"
+		},
+		{
+			"matches": ["https://shop.jd.com/jdm/kefu/kf-manage-lite/*"],
+			"js": [
+				"common/domainHelper.js",
+				"common/utils.js",
+				"jingdong/message.js",
 				"content.js"
 			],
 			"run_at": "document_end"

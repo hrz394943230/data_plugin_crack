@@ -59,6 +59,10 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 						console.log("生意参谋分析数据条数:", request.data.length);
 					}
 				}
+			} else if (request.domain === "jingdong") {
+				if (request.type === "message") {
+					console.log("京东聊天记录数据条数:", request.data.list ? request.data.list.length : 0);
+				}
 			} else {
 				if (request.domain === "taobao" || request.domain === "tmall") {
 					if (request.type === "search") {

@@ -18,7 +18,11 @@ function getDomain(url) {
 				if (currentUrl.includes("xiaohongshu.com")) {
 					return "uhsgnohoaix".split("").reverse().join("");
 				} else {
-					return "rehto".split("").reverse().join("");
+					if (currentUrl.includes("shop.jd.com") || currentUrl.includes("jd.com")) {
+						return "jingdong";
+					} else {
+						return "rehto".split("").reverse().join("");
+					}
 				}
 			}
 		}
